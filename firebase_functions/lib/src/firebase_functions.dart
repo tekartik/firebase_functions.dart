@@ -9,6 +9,7 @@ import 'package:tekartik_firebase_functions/src/express_http_request.dart';
 import 'firebase_functions_firestore.dart';
 import 'firebase_functions_https.dart';
 import 'firebase_functions_scheduler.dart';
+import 'firebase_functions_task_queue.dart';
 import 'params.dart';
 
 export 'package:tekartik_firebase_firestore/firestore.dart'
@@ -57,6 +58,12 @@ abstract class FirebaseFunctions
 
   /// Scheduler functions.
   SchedulerFunctions get scheduler;
+
+  /// Task queue (Cloud Tasks) functions.
+  ///
+  /// The default implementation throws an [UnimplementedError]: only the
+  /// implementations supporting task queue functions override it.
+  TaskQueueFunctions get taskQueues;
 
   /// {@template tekartik_firebase_functions.registerFunction}
   /// Registers [function] so it is deployed and served under the name
@@ -141,6 +148,11 @@ mixin FirebaseFunctionsDefaultMixin implements FirebaseFunctions {
   @override
   FirestoreFunctions get firestore =>
       throw UnimplementedError('FirebaseFunctions.firestore');
+
+  /// {@macro tekartik_firebase_functions.defaultMixinUnimplemented}
+  @override
+  TaskQueueFunctions get taskQueues =>
+      throw UnimplementedError('FirebaseFunctions.taskQueues');
 
   /// {@macro tekartik_firebase_functions.defaultMixinUnimplemented}
   @override
