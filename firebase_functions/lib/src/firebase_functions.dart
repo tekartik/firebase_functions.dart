@@ -61,8 +61,9 @@ abstract class FirebaseFunctions
 
   /// Task queue (Cloud Tasks) functions.
   ///
-  /// The default implementation throws an [UnimplementedError]: only the
-  /// implementations supporting task queue functions override it.
+  /// The default mixin ([FirebaseFunctionsDefaultMixin]) throws an
+  /// [UnimplementedError]: only the implementations supporting task queue
+  /// functions override it.
   TaskQueueFunctions get taskQueues;
 
   /// {@template tekartik_firebase_functions.registerFunction}
