@@ -192,16 +192,38 @@ abstract mixin class HttpResponseWrapperMixin implements ExpressHttpResponse {
       if (body is Uint8List) {
         implHttpResponse.add(body);
       } else if (body is String) {
-        implHttpResponse.write(body);
+        _sendText(body, 'text/plain');
       } else if (body is List<int>) {
         implHttpResponse.add(asUint8List(body));
       } else if (body is Map || body is List) {
-        implHttpResponse.write(jsonEncode(body));
+        _sendText(jsonEncode(body), httpContentTypeJson);
       } else {
         throw UnsupportedError('${body.runtimeType} not supported');
       }
     }
     return implHttpResponse.close();
+  }
+
+  /// Writes [text] in UTF-8, its content type ([defaultContentType] when
+  /// none is set) saying so. A `dart:io` response writes a string in
+  /// Latin-1 when its content type names no charset, and fails on any
+  /// other character (`…`, `œ`, an emoji). A charset the caller chose is
+  /// kept.
+  void _sendText(String text, String defaultContentType) {
+    var headers = implHttpResponse.headers;
+    var contentType =
+        headers.value(httpHeaderContentType) ?? defaultContentType;
+    var charset = RegExp(
+      r'charset=([^;\s]+)',
+      caseSensitive: false,
+    ).firstMatch(contentType)?.group(1)?.toLowerCase();
+    if (charset == null) {
+      headers.set(httpHeaderContentType, '$contentType; charset=utf-8');
+    } else if (charset != 'utf-8' && charset != 'utf8') {
+      implHttpResponse.write(text);
+      return;
+    }
+    implHttpResponse.add(utf8.encode(text));
   }
 
   // status code
